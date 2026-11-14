@@ -12,7 +12,7 @@ let
     lib.mapAttrsToList (
       projectName: project:
       map (address: {
-        name = "${project.subdomain}.${project.domain}";
+        name = project.hostName;
         value = address;
       }) (constellation.projectNetworks.${projectName}.addresses "frontend" project.roles.router)
     ) routedProjects

@@ -211,7 +211,7 @@ in
         in
         project
         // {
-          hostName = "${project.subdomain}.${project.domain}";
+          hostName = project.hostName or "${project.subdomain}.${project.domain}";
         }
       ) projectSettings;
 
@@ -237,7 +237,7 @@ in
       nixosConfigurations = lib.mapAttrs makeMember members;
 
       inventory = lib.mapAttrs (_: project: {
-        domain = "${project.subdomain}.${project.domain}";
+        domain = project.hostName;
 
         roles = lib.mapAttrs (
           _: assignedMembers:

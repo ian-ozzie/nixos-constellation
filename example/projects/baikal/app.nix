@@ -9,7 +9,8 @@
   ...
 }:
 let
-  hostName = "${project.subdomain}.${project.domain}";
+  inherit (project) hostName;
+
   clients =
     projectNetwork.addresses "backend" project.roles.router
     ++ projectNetwork.addresses "backend" (project.roles.monitor or [ ]);

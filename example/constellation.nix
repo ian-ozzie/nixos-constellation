@@ -59,7 +59,7 @@ in
     };
 
     baikal-dev = {
-      domain = "local.test";
+      hostName = "example.com"; # Explicitly use example.com rather than subdomain.domain
       project = "baikal";
 
       networks = {

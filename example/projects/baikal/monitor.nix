@@ -6,7 +6,8 @@
 }:
 { lib, ... }:
 let
-  hostName = "${project.subdomain}.${project.domain}";
+  inherit (project) hostName;
+
   urlAddress = address: if lib.hasInfix ":" address then "[${address}]" else address;
 
   endpoint =
