@@ -15,6 +15,7 @@ in
       root ? self,
     }:
     let
+      deploySettings = mergeSettings (public.deploy or { }) (private.deploy or { });
       discoverMembers = dir: lib.mapAttrs (_: path: import path inputs) (discoverDirs dir);
       domain = private.domain or public.domain;
       manifestDefaults = mergeSettings (public.manifestDefaults or { }) (private.manifestDefaults or { });
@@ -247,5 +248,20 @@ in
           }) (lib.toList assignedMembers)
         ) (project.roles or { });
       }) projects;
+    }
+    // lib.optionalAttrs (inputs ? deploy-rs) {
+      deploy = {
+        nodes = lib.mapAttrs (_: member: {
+          hostname = member.config.networking.hostName;
+
+          profiles.system = {
+            path = inputs.deploy-rs.lib.${member.pkgs.stdenv.hostPlatform.system}.activate.nixos member;
+            user = "root";
+          };
+        }) self.nixosConfigurations;
+      }
+      // lib.optionalAttrs (deploySettings ? sshUser) {
+        inherit (deploySettings) sshUser;
+      };
     };
 }
