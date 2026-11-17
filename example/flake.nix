@@ -14,7 +14,7 @@
 
     home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
     };
 
     nixos-hardware = {
@@ -35,15 +35,34 @@
 
   outputs =
     { self, constellation, ... }@inputs:
-    (constellation.lib.mkConstellation {
-      inherit self inputs;
-    })
+    let
+      args = {
+        inherit self inputs;
+
+        manifestDefaults = {
+          allowUnfree = false;
+          stateVersion = "26.05";
+        };
+      };
+
+      cluster = constellation.lib.mkConstellation {
+        inherit self inputs;
+      };
+    in
+    cluster
     // {
       lib.nspawnMembers = builtins.filter (
         name: self.nixosConfigurations.${name}.config.boot.isNspawnContainer
       ) (builtins.attrNames self.nixosConfigurations);
 
       nixosModules = import ./modules;
+
+      nixosConfigurations =
+        cluster.nixosConfigurations
+        // constellation.lib.mkHosts args ./hosts
+        // {
+          host-baz = constellation.lib.mkHost args ./host-baz;
+        };
 
       checks.x86_64-linux = builtins.mapAttrs (
         _: member: member.config.system.build.toplevel

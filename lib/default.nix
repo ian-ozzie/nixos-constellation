@@ -5,9 +5,42 @@ let
   inherit (nixpkgs) lib;
 
   makeMemberWith = import ./make-member.nix { inherit lib; };
+  makeHostWith = import ./make-host.nix { inherit lib; };
   mergeSettings = import ./merge-settings.nix { inherit lib; };
+
+  discoverDirs =
+    dir:
+    let
+      entries = builtins.readDir dir;
+
+      dirs = lib.filterAttrs (
+        dirName: type: type == "directory" && builtins.pathExists (dir + "/${dirName}/default.nix")
+      ) entries;
+    in
+    lib.mapAttrs (dirName: _: dir + "/${dirName}") dirs;
+
+  mkHost =
+    {
+      inputs,
+      self ? inputs.self or { },
+      modules ? [ ],
+      manifestDefaults ? { },
+    }:
+    path:
+    makeHostWith {
+      inherit
+        inputs
+        self
+        modules
+        manifestDefaults
+        ;
+    } (baseNameOf path) (import path inputs);
 in
 {
+  inherit mkHost;
+
+  mkHosts = args: path: lib.mapAttrs (_: mkHost args) (discoverDirs path);
+
   mkConstellation =
     {
       self,
@@ -46,17 +79,6 @@ in
           users
         else
           throw "Constellation '${name}': unknown users: ${lib.concatStringsSep ", " unknown}";
-
-      discoverDirs =
-        dir:
-        let
-          entries = builtins.readDir dir;
-
-          dirs = lib.filterAttrs (
-            dirName: type: type == "directory" && builtins.pathExists (dir + "/${dirName}/default.nix")
-          ) entries;
-        in
-        lib.mapAttrs (dirName: _: dir + "/${dirName}") dirs;
 
       discoverFrom =
         source: key: discover:
