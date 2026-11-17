@@ -12,10 +12,15 @@ NixOS has been great at configuring individual machines, multi-host configuratio
 I've been missing. While this doesn't have the same automatic flexibility Puppet provides, the
 Constellation allows members to access information about other members to configure themselves.
 
-The included example was used to mimic how I intend to use this, as well as testing the library, but
-is an **example only**. Secrets are in the clear intentionally and aren't expected to be used in a
-live scenario. Something like [sops-nix](https://github.com/mic92/sops-nix) should be used to
-prevent these secrets from being exposed in the clear in the nix store.
+The included [example](example/flake.nix) is used to mimic my
+[live flake](https://github.com/ian-ozzie/nixos-flake), as well as testing the library, but is an
+**example only**. Secrets are in the clear intentionally and aren't expected to be used in a live
+scenario. Something like [sops-nix](https://github.com/mic92/sops-nix) should be used to prevent
+these secrets from being exposed in the nix store.
+
+My [lab flake](https://github.com/ian-ozzie/nixos-lab) also has additional
+[projects](https://github.com/ian-ozzie/nixos-lab/tree/main/projects) that are built for this
+library.
 
 ## Facter
 
