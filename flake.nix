@@ -2,7 +2,7 @@
   description = "Constellation builder, members with shared configuration";
 
   inputs = {
-    dev-tools.url = "git+ssh://git/ozzie/nix-dev-tools.git";
+    dev-tools.url = "github:ian-ozzie/nix-dev-tools";
     nixpkgs.follows = "dev-tools/nixpkgs";
   };
 
